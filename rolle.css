@@ -50,7 +50,9 @@ body.offen{overflow:hidden}
 .mitte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center}
 .gross{position:absolute;inset:0;margin:auto;display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 18px 44px #39424e40;animation:gross .42s cubic-bezier(.2,1.25,.4,1)}
 video.gross{width:100%;height:100%}
-.mitte img.gross{pointer-events:none}
+.mitte img.gross{cursor:zoom-in}
+dialog.gross-an .mitte img.gross{cursor:zoom-out}
+dialog.einzeln .mitte img.gross{cursor:default}
 @keyframes gross{from{opacity:.2;transform:scale(.9)}to{opacity:1;transform:none}}
 .steuerung{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:12px;color:#59616b}
 .dreh{width:38px;height:38px;border:0;border-radius:50%;background:#eef0f2;font-size:16px;cursor:pointer;color:inherit;box-shadow:0 3px 12px #2a303826}
@@ -85,3 +87,12 @@ dialog.einzeln .buehne{cursor:default}
 .ort{margin-top:44px;font-size:13px;color:#59616b}
 @media(max-width:700px){.profil-innen{padding:64px 18px 40px}.spalten{grid-template-columns:1fr;gap:34px}.cv li{grid-template-columns:96px 1fr}}
 #profil .zu{position:fixed}
+
+/* Großansicht bei mehreren Bildern */
+.ring{transition:opacity .35s}
+dialog.gross-an .ring{opacity:0;pointer-events:none}
+.mitte{transition:width .35s,height .35s}
+.ringknopf{height:38px;margin-left:6px;padding:0 16px;border:0;border-radius:19px;background:#eef0f2;font:inherit;font-size:12px;color:inherit;cursor:pointer;box-shadow:0 3px 12px #2a303826}
+.ringknopf[hidden]{display:none}
+.ringknopf:focus-visible{outline:2px solid #3a54be;outline-offset:2px}
+.kopf h2 .wort{display:inline-block;white-space:nowrap}

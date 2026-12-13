@@ -427,7 +427,7 @@ canvas.addEventListener('click',ev=>{const pa=panelBei(ev.clientX,ev.clientY);if
    und erscheint groß in der Mitte. ---------- */
 const dialog=document.getElementById('projekt');let opener=null;
 const ring={el:null,stuecke:[],n:0,echt:0,medien:[],w:0,wV:0,R:0,gr:0,cx:0,cy:0,mx:-9999,my:-9999,lauf:0,wahl:-1,zug:null,feder:[]};
-const TITEL_ANIM=t=>[...t].map((c,i)=>c===' '?' ':`<span style="animation-delay:${i*28}ms">${c}</span>`).join('');
+const TITEL_ANIM=t=>{let i=0;return t.split(' ').map(w=>`<span class="wort">${[...w].map(c=>`<span style="animation-delay:${(i++)*28}ms">${c}</span>`).join('')}</span>`+(i++,'')).join(' ')};
 
 function oeffne(p){
   opener=document.activeElement;
@@ -436,11 +436,12 @@ function oeffne(p){
   const n=medien.length>1?medien.length*Math.ceil(14/medien.length):0;
   const plaetze=Array.from({length:n},(_,i)=>({...medien[i%medien.length],echt:i%medien.length,kopie:i>=medien.length}));
   document.getElementById('detail').innerHTML=`<header class="kopf"><span class="kat">${p.category}</span><h2 aria-label="${p.title}"><span aria-hidden="true">${TITEL_ANIM(p.title)}</span></h2><p>${p.summary}${p.text?' '+p.text:''}</p>
-    <div class="steuerung"><button class="dreh" id="zurueck" aria-label="Vorheriges Bild">←</button><span id="stand" aria-live="polite"></span><button class="dreh" id="weiter" aria-label="Nächstes Bild">→</button></div></header>
+    <div class="steuerung"><button class="dreh" id="zurueck" aria-label="Vorheriges Bild">←</button><span id="stand" aria-live="polite"></span><button class="dreh" id="weiter" aria-label="Nächstes Bild">→</button><button class="ringknopf" id="ringknopf" hidden>Alle Bilder</button></div></header>
   <div class="buehne" id="buehne"><div class="mitte" id="mitte"></div><div class="ring" id="ring">${plaetze.map((m,i)=>`<button class="stueck${m.typ==='video'?' film':''}" data-i="${i}" data-echt="${m.echt}"${m.kopie?' tabindex="-1" aria-hidden="true"':` aria-label="${m.alt}"`}><img src="${A(m.typ==='bild'?m.src:erstesBild)}" alt="" draggable="false"></button>`).join('')}</div></div>`;
   ring.medien=medien;ring.echt=medien.length;ring.n=n;
   dialog.showModal();document.body.classList.add('offen');
   dialog.classList.toggle('einzeln',medien.length<2);
+  ring.gross=false;dialog.classList.remove('gross-an');
   ringAufbauen();ringWahl(0);
   document.getElementById('zurueck').onclick=()=>ringSchritt(-1);
   document.getElementById('weiter').onclick=()=>ringSchritt(1);
@@ -452,7 +453,7 @@ function ringAufbauen(){
   ring.cx=r.left+r.width/2;ring.cy=r.top+r.height/2;
   const D=Math.min(r.width,r.height);
   const m=document.getElementById('mitte');
-  if(!ring.n){ring.gr=0;ring.R=0;m.style.width=r.width*.94+'px';m.style.height=r.height*.94+'px'}
+  if(!ring.n||ring.gross){if(!ring.n){ring.gr=0;ring.R=0}m.style.width=r.width*.94+'px';m.style.height=r.height*.94+'px'}
   else{
     ring.gr=Math.max(26,Math.min(2*Math.PI*(D/2)/ring.n*.72,D*.12));
     ring.R=D/2-ring.gr*1.05;
@@ -495,7 +496,7 @@ function ringLauf(){
     el.classList.toggle('aktiv',Number(el.dataset.echt)===R.wahl);
   });
   // Bild unter der Maus groß zeigen
-  if(!R.zug&&beste>=0&&bestD<R.gr*1.5)ringWahl(Number(R.stuecke[beste].dataset.echt));
+  if(!R.zug&&!R.gross&&beste>=0&&bestD<R.gr*1.5)ringWahl(Number(R.stuecke[beste].dataset.echt));
   R.lauf=requestAnimationFrame(ringLauf);
 }
 // Maus, Ziehen, Mausrad, Tasten
@@ -503,7 +504,7 @@ dialog.addEventListener('pointermove',ev=>{
   ring.mx=ev.clientX;ring.my=ev.clientY;
   if(ring.zug){
     const w=Math.atan2(ev.clientY-ring.cy,ev.clientX-ring.cx);let d=w-ring.zug.w;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;
-    if(!ring.zug.an&&Math.abs(d)*ring.R>5)ring.zug.an=true;
+    if(!ring.zug.an&&Math.abs(d)*ring.R>5){ring.zug.an=true;ring.gezogen=true}
     if(ring.zug.an){ring.w+=d;ring.wV=d*.6;ring.zug.w=w}
   }
 });
@@ -514,7 +515,20 @@ dialog.addEventListener('pointerdown',ev=>{
 const zugAus=()=>{ring.zug=null};
 dialog.addEventListener('pointerup',zugAus);dialog.addEventListener('pointercancel',zugAus);
 dialog.addEventListener('pointerleave',()=>{ring.mx=ring.my=-9999;zugAus()});
-dialog.addEventListener('click',ev=>{const b=ev.target.closest('.stueck');if(b){ringWahl(Number(b.dataset.echt));const v=document.querySelector('#mitte video');if(v)v.play().catch(()=>{})}});
+// Großansicht: ein Bild füllt die Bühne, der Ring tritt zurück
+function grossAn(an){
+  if(!ring.n)return;ring.gross=an;dialog.classList.toggle('gross-an',an);ringAufbauen();
+  const k=document.getElementById('ringknopf');if(k)k.hidden=!an;
+}
+dialog.addEventListener('click',ev=>{
+  if(ring.gezogen){ring.gezogen=false;return}
+  if(ev.target.closest('#ringknopf')){grossAn(false);return}
+  const b=ev.target.closest('.stueck');
+  if(b){ringWahl(Number(b.dataset.echt));grossAn(true);const v=document.querySelector('#mitte video');if(v)v.play().catch(()=>{});return}
+  if(ev.target.closest('#mitte img')){grossAn(!ring.gross)}
+});
+// Esc in der Großansicht: zurück zum Ring statt schließen
+dialog.addEventListener('cancel',ev=>{if(ring.gross){ev.preventDefault();grossAn(false)}});
 dialog.addEventListener('focusin',ev=>{const b=ev.target.closest&&ev.target.closest('.stueck');if(b)ringWahl(Number(b.dataset.echt))});
 dialog.addEventListener('wheel',ev=>{if(!ev.target.closest('#buehne'))return;ev.preventDefault();ring.wV+=(ev.deltaY+ev.deltaX)*.00009},{passive:false});
 dialog.addEventListener('keydown',ev=>{
@@ -523,7 +537,7 @@ dialog.addEventListener('keydown',ev=>{
   if(ev.key==='ArrowLeft'){ringSchritt(-1);ev.preventDefault()}
 });
 document.querySelector('.zu').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('close',()=>{cancelAnimationFrame(ring.lauf);ring.n=0;ring.wahl=-1;ring.feder=[];ring.mx=ring.my=-9999;dialog.querySelectorAll('video').forEach(v=>v.pause());document.getElementById('detail').innerHTML='';document.body.classList.remove('offen');opener&&opener.focus&&opener.focus()});
+dialog.addEventListener('close',()=>{cancelAnimationFrame(ring.lauf);ring.gross=false;dialog.classList.remove('gross-an');ring.n=0;ring.wahl=-1;ring.feder=[];ring.mx=ring.my=-9999;dialog.querySelectorAll('video').forEach(v=>v.pause());document.getElementById('detail').innerHTML='';document.body.classList.remove('offen');opener&&opener.focus&&opener.focus()});
 addEventListener('resize',()=>{if(dialog.open&&ring.n)ringAufbauen()});
 
 // Scrollposition, bei der eine Stelle der Bahn vorne auf der Rolle steht
