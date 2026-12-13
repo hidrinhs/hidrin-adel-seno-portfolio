@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hidrin Adel Seno – Portfolio Innenarchitektur. Entwürfe, Modelle und Objekte auf einer Papierrolle.">
+<title>Hidrin Adel Seno Portfolio</title>
+<link rel="stylesheet" href="rolle.css">
+</head>
+<body>
+<canvas id="grund" aria-hidden="true"></canvas>
+<canvas id="bahn" aria-hidden="true"></canvas>
+
+<nav class="rand" aria-label="Hauptnavigation">
+  <a class="r-oben" href="#" data-ziel="start">Home</a>
+  <a class="r-links" href="#" data-ziel="start">Home</a>
+  <a class="r-rechts" href="#" data-ziel="arbeiten">Arbeiten</a>
+  <a class="r-unten" href="#" data-ziel="profil">Profil</a>
+</nav>
+<p class="hinweis" id="hinweis">Scrollen <span aria-hidden="true">↓</span></p>
+
+<main class="lesefassung">
+  <h1>Hidrin A. Seno — Innenarchitektur</h1>
+  <h2>Arbeiten</h2>
+  <div id="liste"></div>
+</main>
+
+<dialog id="projekt"><button class="zu" aria-label="Projekt schließen">×</button><div id="detail"></div></dialog>
+<dialog id="profil" aria-labelledby="profil-titel"><button class="zu" aria-label="Profil schließen">×</button>
+<div class="profil-innen">
+  <span class="kat">Profil</span>
+  <h2 id="profil-titel">Hidrin Adel Seno</h2>
+  <p class="lead">Ich studiere Innenarchitektur an der Detmolder Schule für Gestaltung. Mein Portfolio verbindet räumliche Entwürfe, Modellbau, Materialexperimente und künstlerische Arbeiten.</p>
+  <div class="spalten">
+    <section><h3>Ausbildung</h3><ol class="cv">
+      <li><time>seit 09/2025</time><div>Studium Innenarchitektur<span>Detmolder Schule für Gestaltung, TH OWL</span></div></li>
+      <li><time>10/2022 – 04/2023</time><div>Architektur, 1. Semester<span>SRH Hochschule Heidelberg</span></div></li>
+      <li><time>2020 – 2022</time><div>Fachhochschulreife &amp; Informationstechnische Assistentin<span>Carl-Severing-Berufskolleg, Bielefeld</span></div></li>
+      <li><time>2018 – 2020</time><div>Schulabschluss &amp; Beginn der Ausbildung ITA<span>Berufskolleg Beckum</span></div></li>
+    </ol></section>
+    <section><h3>Praxis</h3><ol class="cv">
+      <li><time>02 – 05/2026</time><div>Praktikum Dachdecker- &amp; Zimmererhandwerk<span>Twistel, Bielefeld</span></div></li>
+      <li><time>06/2024 – 06/2025</time><div>Fachverkäuferin<span>Apollo Optik</span></div></li>
+      <li><time>01 – 04/2024</time><div>Kundenbetreuung &amp; Verkauf<span>POCO, Bielefeld</span></div></li>
+      <li><time>08/2022</time><div>Praktikum<span>AVU Architekten, Bielefeld</span></div></li>
+      <li><time>05 – 06/2020</time><div>Praktikum Verwaltung<span>U-ROB GmbH, Bielefeld</span></div></li>
+      <li><time>02 – 03/2019</time><div>Schulpraktikum<span>CSM Mein Systemhaus, Warendorf</span></div></li>
+    </ol></section>
+  </div>
+  <p class="ort">Bielefeld / Detmold</p>
+</div></dialog>
+<script src="arbeiten.js"></script>
+<script>
+// Bilder der Rolle vorladen, damit jedes in seinem echten Format liegt; dann die Rolle starten
+window.BILDER={};
+Promise.all(projekte.flatMap(p=>p.images.slice(0,4)).map(f=>new Promise(fertig=>{
+  const im=new Image();im.onload=im.onerror=()=>{BILDER[f]=im;fertig()};im.src=A(f);
+}))).then(()=>{const s=document.createElement('script');s.src='rolle.js';document.body.appendChild(s)});
+</script>
+</body>
+</html>
